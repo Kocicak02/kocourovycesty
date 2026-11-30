@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa — Čertovskej wintertrail 2026</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+html,body,#map{margin:0;height:100%;background:#ebe7df}
+.leaflet-container{font-family:Arial,Helvetica,sans-serif}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/track_1.js"></script>
+<script>
+const map=L.map('map');
+const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap'});
+L.control.layers({'Mapa':osm,'Turistická':topo}).addTo(map);
+
+const track=L.geoJSON(json_track_1,{style:{color:'#c62828',weight:4,opacity:.9}}).addTo(map);
+map.fitBounds(track.getBounds(),{padding:[20,20]});
+
+const c=json_track_1.features[0].geometry.coordinates;
+L.circleMarker([c[0][1],c[0][0]],{radius:7,color:'#111',weight:2,fillColor:'#fff',fillOpacity:1})
+ .bindTooltip('Start / cíl – Hamr na Jezeře').addTo(map);
+</script>
+</body>
+</html>
