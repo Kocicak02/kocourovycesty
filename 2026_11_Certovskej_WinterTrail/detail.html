@@ -141,6 +141,23 @@ footer{max-width:1400px;margin:auto;padding:34px 42px 50px;color:var(--muted);fo
   </section>
 </main>
 
+
+<!-- TRIP-NAV:START -->
+<style>
+.trip-nav{max-width:1400px;margin:58px auto 0;padding:26px 42px 8px;border-top:1px solid #d9d5cc;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.trip-nav-link{display:flex;flex-direction:column;gap:7px;min-width:0;color:#111;text-decoration:none;padding:16px 0}
+.trip-nav-next{text-align:right;align-items:flex-end}
+.trip-nav-label{color:#777;font:400 10px Arial,Helvetica,sans-serif;letter-spacing:.10em;text-transform:uppercase}
+.trip-nav-link strong{font:700 16px Arial,Helvetica,sans-serif;line-height:1.25}
+.trip-nav-link:hover strong{text-decoration:underline}
+@media(max-width:700px){.trip-nav{padding:22px 20px 6px;margin-top:42px;gap:12px}.trip-nav-link strong{font-size:14px}}
+</style>
+<nav class="trip-nav" aria-label="Další cesty">
+<div class="trip-nav-spacer"></div>
+<a class="trip-nav-link trip-nav-next" href="/2026_08_Tejn-Praha/detail.html"><span class="trip-nav-label">Další cesta →</span><strong>Z Tejna do Prahy oklikou</strong></a>
+</nav>
+<!-- TRIP-NAV:END -->
+
 <footer>Kocourovy cesty</footer>
 
 <script src="media.js"></script>
@@ -188,6 +205,452 @@ function toggleVideos(){
  if(open){buildVideos();p.classList.add("open");a.textContent="Sbalit ↑"}else{p.classList.remove("open");a.textContent="Rozbalit ↓"}
 }
 </script>
+
+
+<!-- FLOATING-MEDIA-CLOSE:START -->
+<style>
+#floatingMediaClose{
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  z-index:99999;
+  display:none;
+  align-items:center;
+  gap:8px;
+  border:1px solid #111;
+  background:#111;
+  color:#f5f3ee;
+  padding:12px 16px;
+  font:700 11px Arial,Helvetica,sans-serif;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  cursor:pointer;
+  box-shadow:0 5px 20px rgba(0,0,0,.18);
+}
+#floatingMediaClose.visible{display:flex}
+#floatingMediaClose:hover{background:#f5f3ee;color:#111}
+@media(max-width:600px){
+  #floatingMediaClose{
+    right:14px;
+    bottom:14px;
+    padding:11px 14px;
+  }
+}
+</style>
+
+<button id="floatingMediaClose" type="button" aria-label="Sbalit otevřená média">
+  ↑ Sbalit
+</button>
+
+<script>
+(()=>{
+  const btn=document.getElementById('floatingMediaClose');
+  if(!btn)return;
+
+  function state(){
+    const photos=document.getElementById('photosPanel') || document.getElementById('photoPanel');
+    const videos=document.getElementById('videosPanel') || document.getElementById('videoPanel');
+
+    if(photos && photos.classList.contains('open')){
+      return {
+        panel:photos,
+        tile:document.getElementById('photosTile') || document.querySelector('.media-tile[onclick*="togglePhotos"]')
+      };
+    }
+
+    if(videos && videos.classList.contains('open')){
+      return {
+        panel:videos,
+        tile:document.getElementById('videosTile') || document.querySelector('.media-tile[onclick*="toggleVideos"]')
+      };
+    }
+
+    const generic=document.querySelector('.media-panel.open');
+    if(generic){
+      return {
+        panel:generic,
+        tile:null
+      };
+    }
+
+    return null;
+  }
+
+  function refresh(){
+    btn.classList.toggle('visible',!!state());
+  }
+
+  btn.addEventListener('click',()=>{
+    const s=state();
+    if(!s)return;
+
+    const target=s.tile || s.panel;
+
+    // Kdyz existuje puvodni dlazdice Fotky/Videa,
+    // pouzijeme jeji vlastni click handler, aby vse zustalo synchronizovane.
+    if(s.tile){
+      s.tile.click();
+    }else{
+      s.panel.classList.remove('open');
+    }
+
+    btn.classList.remove('visible');
+
+    setTimeout(()=>{
+      target.scrollIntoView({
+        behavior:'smooth',
+        block:'center'
+      });
+    },40);
+  });
+
+  // Sleduje rozbaleni/sbaleni bez ohledu na to, jaky detail ho provedl.
+  const observer=new MutationObserver(refresh);
+  observer.observe(document.body,{
+    subtree:true,
+    attributes:true,
+    attributeFilter:['class']
+  });
+
+  document.addEventListener('click',()=>setTimeout(refresh,0));
+  refresh();
+})();
+</script>
+<!-- FLOATING-MEDIA-CLOSE:END -->
+
+
+<!-- PHOTO-LIGHTBOX:START -->
+<style>
+#photoLightbox{
+  position:fixed;
+  inset:0;
+  z-index:100000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,.92);
+  padding:28px 76px;
+}
+#photoLightbox.open{display:flex}
+#photoLightbox img{
+  display:block;
+  max-width:100%;
+  max-height:calc(100vh - 56px);
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  user-select:none;
+  -webkit-user-drag:none;
+}
+#photoLightbox button{
+  position:absolute;
+  border:0;
+  background:rgba(0,0,0,.35);
+  color:#fff;
+  cursor:pointer;
+  font-family:Arial,Helvetica,sans-serif;
+}
+#photoLightbox button:hover{background:rgba(255,255,255,.16)}
+#photoLightboxClose{
+  right:18px;
+  top:14px;
+  width:46px;
+  height:46px;
+  font-size:32px;
+  line-height:1;
+}
+.photoLightboxArrow{
+  top:50%;
+  transform:translateY(-50%);
+  width:54px;
+  height:74px;
+  font-size:44px;
+  line-height:1;
+}
+#photoLightboxPrev{left:12px}
+#photoLightboxNext{right:12px}
+#photoLightboxCounter{
+  position:absolute;
+  left:50%;
+  bottom:12px;
+  transform:translateX(-50%);
+  color:#fff;
+  font:600 11px Arial,Helvetica,sans-serif;
+  letter-spacing:.08em;
+  background:rgba(0,0,0,.38);
+  padding:5px 8px;
+  pointer-events:none;
+}
+@media(max-width:700px){
+  #photoLightbox{padding:58px 12px 62px}
+  .photoLightboxArrow{
+    top:auto;
+    bottom:8px;
+    transform:none;
+    width:54px;
+    height:46px;
+    font-size:36px;
+  }
+  #photoLightboxPrev{left:10px}
+  #photoLightboxNext{right:10px}
+  #photoLightboxClose{right:10px;top:8px}
+}
+</style>
+
+<div id="photoLightbox" role="dialog" aria-modal="true" aria-label="Fotogalerie">
+  <button id="photoLightboxClose" type="button" aria-label="Zavřít">×</button>
+  <button id="photoLightboxPrev" class="photoLightboxArrow" type="button" aria-label="Předchozí fotka">‹</button>
+  <img id="photoLightboxImage" alt="">
+  <button id="photoLightboxNext" class="photoLightboxArrow" type="button" aria-label="Další fotka">›</button>
+  <div id="photoLightboxCounter"></div>
+</div>
+
+<script>
+(()=>{
+  const box=document.getElementById('photoLightbox');
+  const image=document.getElementById('photoLightboxImage');
+  const prev=document.getElementById('photoLightboxPrev');
+  const next=document.getElementById('photoLightboxNext');
+  const close=document.getElementById('photoLightboxClose');
+  const counter=document.getElementById('photoLightboxCounter');
+  if(!box||!image)return;
+
+  let items=[];
+  let index=0;
+  let oldOverflow='';
+
+  function imageUrlFromAnchor(a,img){
+    if(a && a.href) return a.href;
+    return img.currentSrc || img.src || '';
+  }
+
+  function looksLikePhotoUrl(url){
+    if(!url)return false;
+    try{
+      const u=new URL(url,location.href);
+      const p=u.pathname.toLowerCase();
+      return /\.(jpe?g|png|webp|gif|avif|heic|heif)$/i.test(p);
+    }catch(e){
+      return /\.(jpe?g|png|webp|gif|avif|heic|heif)(?:$|[?#])/i.test(url);
+    }
+  }
+
+  function photoItems(){
+    const result=[];
+
+    // Schvalne bez zavislosti na ID galerii.
+    // Bere vsechny odkazy s obrazkem, ktere skutecne vedou na fotku.
+    document.querySelectorAll('a[href] img').forEach(img=>{
+      if(img.closest('#photoLightbox'))return;
+      const a=img.closest('a[href]');
+      if(!a)return;
+
+      const url=imageUrlFromAnchor(a,img);
+      if(!looksLikePhotoUrl(url))return;
+
+      if(!result.some(x=>x.url===url)){
+        result.push({
+          url:url,
+          alt:img.alt||''
+        });
+      }
+    });
+
+    return result;
+  }
+
+  function clickedGalleryImage(target){
+    const img=target.closest('img');
+    if(!img)return null;
+    if(img.closest('#photoLightbox'))return null;
+
+    const a=img.closest('a[href]');
+    if(!a)return null;
+
+    const url=imageUrlFromAnchor(a,img);
+    if(!looksLikePhotoUrl(url))return null;
+
+    // Nechceme chytat obrazky v hlavicce / navigaci, pokud by tam nekdy byly.
+    if(img.closest('header,nav'))return null;
+
+    return img;
+  }
+
+  function render(){
+    if(!items.length)return;
+    if(index<0)index=items.length-1;
+    if(index>=items.length)index=0;
+    image.src=items[index].url;
+    image.alt=items[index].alt;
+    counter.textContent=(index+1)+' / '+items.length;
+
+    if(items.length>1){
+      const p=items[(index-1+items.length)%items.length];
+      const n=items[(index+1)%items.length];
+      const pi=new Image(); pi.src=p.url;
+      const ni=new Image(); ni.src=n.url;
+    }
+  }
+
+  function openAt(url){
+    items=photoItems();
+    if(!items.length)return;
+    const found=items.findIndex(x=>x.url===url);
+    index=found>=0?found:0;
+    oldOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    box.classList.add('open');
+    render();
+    close.focus({preventScroll:true});
+  }
+
+  function hide(){
+    box.classList.remove('open');
+    image.removeAttribute('src');
+    document.body.style.overflow=oldOverflow;
+  }
+
+  document.addEventListener('click',e=>{
+    const img=clickedGalleryImage(e.target);
+    if(!img)return;
+
+    const a=img.closest('a[href]');
+    const url=imageUrlFromAnchor(a,img);
+    if(!url)return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    openAt(url);
+  },true);
+
+  prev.addEventListener('click',e=>{e.stopPropagation();index--;render()});
+  next.addEventListener('click',e=>{e.stopPropagation();index++;render()});
+  close.addEventListener('click',hide);
+  box.addEventListener('click',e=>{if(e.target===box)hide()});
+
+  // SWIPE NA MOBILU / TABLETU
+  let touchStartX=null;
+  let touchStartY=null;
+
+  box.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1)return;
+    touchStartX=e.touches[0].clientX;
+    touchStartY=e.touches[0].clientY;
+  },{passive:true});
+
+  box.addEventListener('touchend',e=>{
+    if(touchStartX===null || !e.changedTouches.length)return;
+    const dx=e.changedTouches[0].clientX-touchStartX;
+    const dy=e.changedTouches[0].clientY-touchStartY;
+    touchStartX=null;
+    touchStartY=null;
+    if(Math.abs(dx)<45 || Math.abs(dx)<=Math.abs(dy))return;
+    if(dx<0) index++;
+    else index--;
+    render();
+  },{passive:true});
+
+  document.addEventListener('keydown',e=>{
+    if(!box.classList.contains('open'))return;
+    if(e.key==='Escape'){e.preventDefault();hide()}
+    else if(e.key==='ArrowLeft'){e.preventDefault();index--;render()}
+    else if(e.key==='ArrowRight'){e.preventDefault();index++;render()}
+  });
+})();
+</script>
+<!-- PHOTO-LIGHTBOX:END -->
+
+
+<!-- MEDIA-POPUP:START -->
+<style>
+.leaflet-popup.media-popup .leaflet-popup-content-wrapper{
+  padding:0;
+  background:transparent;
+  box-shadow:none;
+  border-radius:0;
+}
+.leaflet-popup.media-popup .leaflet-popup-content{
+  margin:0;
+  line-height:0;
+  overflow:visible !important;
+  border:0 !important;
+}
+.leaflet-popup.media-popup table{border-collapse:collapse;border-spacing:0}
+.leaflet-popup.media-popup td,
+.leaflet-popup.media-popup th,
+.leaflet-popup.media-popup a{padding:0 !important;margin:0 !important;border:0 !important}
+.leaflet-popup.media-popup img,
+.leaflet-popup.media-popup video{
+  display:block;
+  width:auto !important;
+  height:auto !important;
+  max-width:300px !important;
+  max-height:320px !important;
+  margin:0 !important;
+  border-radius:10px;
+  box-shadow:0 4px 16px rgba(0,0,0,.45);
+  background:#000;
+}
+.leaflet-popup.media-popup .leaflet-popup-tip-container{display:none}
+.leaflet-popup.media-popup a.leaflet-popup-close-button{
+  top:6px;
+  right:6px;
+  z-index:2;
+  width:26px;
+  height:26px;
+  font:400 20px/24px Arial,Helvetica,sans-serif;
+  text-align:center;
+  border-radius:50%;
+  background:rgba(0,0,0,.55);
+  color:#fff;
+}
+.leaflet-popup.media-popup a.leaflet-popup-close-button:hover{background:rgba(0,0,0,.8);color:#fff}
+@media(max-width:600px){
+  .leaflet-popup.media-popup img,
+  .leaflet-popup.media-popup video{max-width:240px !important;max-height:260px !important}
+}
+</style>
+
+<script>
+(()=>{
+  if(!window.L || !L.Popup || L.Popup.prototype._mediaPopupPatched)return;
+  const MEDIA='img,video';
+
+  // Ponecha jen fotku/video (a prvky, ktere je obaluji), vse ostatni smaze.
+  function prune(el){
+    [...el.childNodes].forEach(n=>{
+      if(n.nodeType===1 && (n.matches(MEDIA) || n.querySelector(MEDIA))){
+        if(!n.matches(MEDIA))prune(n);
+      }else{
+        n.remove();
+      }
+    });
+  }
+
+  const orig=L.Popup.prototype._updateContent;
+  L.Popup.prototype._updateContent=function(){
+    orig.apply(this,arguments);
+    const content=this._contentNode, box=this._container;
+    if(!content || !box)return;
+    if(!content.querySelector(MEDIA)){box.classList.remove('media-popup');return}
+    box.classList.add('media-popup');
+    prune(content);
+
+    // Po nacteni fotky/videa prepocitat velikost a pozici popupu.
+    const popup=this;
+    const relayout=()=>{
+      if(popup._map && popup._container===box){
+        popup._updateLayout();
+        popup._updatePosition();
+      }
+    };
+    content.querySelectorAll('img').forEach(i=>{if(!i.complete)i.addEventListener('load',relayout,{once:true})});
+    content.querySelectorAll('video').forEach(v=>{if(v.readyState<1)v.addEventListener('loadedmetadata',relayout,{once:true})});
+  };
+  L.Popup.prototype._mediaPopupPatched=true;
+})();
+</script>
+<!-- MEDIA-POPUP:END -->
 
 </body>
 </html>
